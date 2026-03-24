@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAIZYA ROTI</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    margin: 0;
+    background: url('bg-donat.jpg') no-repeat center/cover;
+    padding-bottom: 120px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+h2 {
+    text-align:center;
+    color:white;
+    margin:6px 0 2px; /* diperkecil lagi */
+}
+
+.nav {
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:3px;
+    margin-bottom:2px; /* lebih rapat */
+}
+
+.nav button {
+    padding:6px 10px;
+    border:none;
+    border-radius:20px;
+    background:white;
+    cursor:pointer;
+}
+
+.menu {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+    gap:10px;
+    padding:6px 12px 2px; /* padding atas dikurangi */
+    margin-top:0; /* hilangkan jarak atas */
+    opacity:0;
+    transform:translateY(10px);
+    transition: all 0.35s ease;
+}
+
+.menu.active {
+    opacity:1;
+    transform:translateY(0);
+}
+
+.item {
+    background:white;
+    border-radius:10px;
+    text-align:center;
+    padding:2px;
+    transition:0.2s;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    height:100%;
+}
+
+.item:active { transform:scale(0.95); }
+
+.item img {
+    width:100%;
+    height:100px;
+    object-fit:cover;
+    border-radius:8px;
+}
+
+.item h4 {
+    margin:6px 0 2px;
+    font-size:13px;
+    min-height:38px;
+}
+
+.item p {
+    margin:0 0 6px;
+    font-size:12px;
+}
+
+.btn {
+    background:#e11d48;
+    color:white;
+    padding:2px 10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:12px;
+}
+
+.cart {
+    position:fixed;
+    bottom:10px;
+    right:10px;
+    width:240px;
+    background:white;
+    padding:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    border-radius:10px;
+    max-height:35vh;
+    overflow-y:auto;
+    font-size:12px;
+}
+
+.min,.plus{
+    border:none;
+    padding:3px 6px;
+    margin:1px;
+    border-radius:5px;
+    font-size:12px;
+}
+.min{background:#ddd;}
+.plus{background:#e11d48;color:white;}
+
+.modal {
+    display:none;
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content {
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    width:90%;
+    max-width:400px;
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    from { transform:scale(0.8); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+}
+
+.topping-item {
+    display:flex;
+    justify-content:space-between;
+    padding:4px 0;
+}
+
+.topping-item input {
+    transform:scale(1.1);
+}
+
+.toast {
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#111;
+    color:#fff;
+    padding:10px 15px;
+    border-radius:8px;
+    opacity:0;
+    transform:translateY(-10px);
+    transition:0.3s;
+    z-index:999;
+}
+
+.toast.show {
+    opacity:1;
+    transform:translateY(0);
+}
+
+.box-section {
+    text-align:center;
+    color:white;
+    margin:4px 0 6px; /* dipadatkan */
+}
+
+.box-section select {
+    margin-top:3px;
+    padding:5px;
+    border-radius:6px;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🍩 FAIZYA ROTI</h2>
+
+<div class="nav">
+<button onclick="showMenu('donat')">Donat</button>
+<button onclick="showMenu('roti')">Roti</button>
+<button onclick="showMenu('snack')">Snackbox</button>
+</div>
+
+<div id="donatMenu" class="menu active"></div>
+<div id="rotiMenu" class="menu"></div>
+<div id="snackMenu" class="menu"></div>
+
+<div class="box-section">
+<p style="margin:2px;">Pilih Box:</p>
+<select onchange="changeBox(this.value)">
+<option value="1">Box 1 Isi 1</option>
+<option value="2">Box 2 Isi 3</option>
+<option value="3">Box 3 Isi 6</option>
+</select>
+</div>
+
+<div id="modal" class="modal" onclick="handleOutsideClick(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<h3>Pilih Topping</h3>
+<div id="toppingList"></div>
+<br>
+<button class="btn" onclick="confirmDonat()">Tambah ke Keranjang</button>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div class="cart" id="cartBox">
+<div id="list"></div>
+<hr>
+<b>Total: Rp <span id="total">0</span></b><br><br>
+<button class="btn" onclick="checkout()">Checkout WA</button>
+</div>
+
+<script>
+let cart = {};
+let selectedBox = 1;
+let boxCap = {1:1,2:3,3:6};
+let currentDonat = null;
+let selectedTopping = [];
+
+let donat = [
+["Donat Coklat Lumer",5000,"coklat.jpg"],
+["Donat Tiramisu",6000,"tiramisu.jpg"],
+["Donat Matcha",6000,"matcha.jpg"],
+["Donat Strawberry",5000,"strawberry.jpg"],
+["Donat Keju",5000,"keju.jpg"],
+["Donat Oreo",6000,"oreo.jpg"],
+["Donat Vanilla",5000,"vanilla.jpg"],
+["Donat Karamel",6000,"karamel.jpg"],
+["Donat Blueberry",5000,"blueberry.jpg"],
+["Donat Red Velvet",7000,"redvelvet.jpg"]
+];
+
+let roti = [
+["Roti Sobek",8000,"roti.jpg"],
+["Roti Keju",9000,"roti2.jpg"]
+];
+
+let snack = [
+["Snackbox A",15000,"snack.jpg"],
+["Snackbox B",20000,"snack2.jpg"]
+];
+
+let topping = [
+["Meses",2000],
+["Keju",3000],
+["Oreo Crumble",3000],
+["Almond",4000],
+["Choco Chips",2500],
+["Caramel",3000],
+["Sprinkle",2000]
+];
+
+function showMenu(type){
+    document.querySelectorAll('.menu').forEach(m=>m.classList.remove('active'));
+    if(type==='donat') document.getElementById("donatMenu").classList.add('active');
+    if(type==='roti') document.getElementById("rotiMenu").classList.add('active');
+    if(type==='snack') document.getElementById("snackMenu").classList.add('active');
+}
+
+function render(menu, elId){
+    document.getElementById(elId).innerHTML = menu.map(d => `
+    <div class="item">
+    <img src="${d[2]}">
+    <h4>${d[0]}</h4>
+    <p>Rp ${d[1]}</p>
+    <button class="btn" onclick="openModal('${d[0]}',${d[1]})">Pilih</button>
+    </div>
+    `).join("");
+}
+
+render(donat,"donatMenu");
+render(roti,"rotiMenu");
+render(snack,"snackMenu");
+
+function openModal(nama,harga){
+    currentDonat = {nama,harga};
+    selectedTopping = [];
+
+    let html = topping.map(t => `
+    <div class="topping-item">
+    <span>${t[0]} (Rp ${t[1]})</span>
+    <input type="checkbox" onchange="toggleTopping('${t[0]}',${t[1]},this)">
+    </div>
+    `).join("");
+
+    document.getElementById("toppingList").innerHTML = html;
+    document.getElementById("modal").style.display='flex';
+}
+
+function handleOutsideClick(e){
+    if(e.target.id === 'modal') closeModal();
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display='none';
+}
+
+function toggleTopping(nama,harga,el){
+    if(el.checked){
+        selectedTopping.push({nama,harga});
+        showToast("Topping ditambahkan");
+    } else {
+        selectedTopping = selectedTopping.filter(t=>t.nama!==nama);
+    }
+}
+
+function confirmDonat(){
+    let count = getDonatCount(selectedBox);
+    if(count >= boxCap[selectedBox]){
+        showToast("⚠️ Box penuh!");
+        closeModal();
+        return;
+    }
+
+    let toppingNama = selectedTopping.map(t=>t.nama).join(" + ");
+    let toppingHarga = selectedTopping.reduce((a,b)=>a+b.harga,0);
+
+    let finalNama = currentDonat.nama;
+    if(toppingNama) finalNama += " + " + toppingNama;
+    finalNama += " (Box " + selectedBox + ")";
+
+    let finalHarga = currentDonat.harga + toppingHarga;
+
+    if(cart[finalNama]) cart[finalNama].qty++;
+    else cart[finalNama] = {harga:finalHarga, qty:1};
+
+    closeModal();
+    showToast("Berhasil ditambahkan ke keranjang");
+    tampil();
+}
+
+function showToast(msg){
+    let toast = document.getElementById("toast");
+    toast.innerText = msg;
+    toast.classList.add("show");
+    setTimeout(()=>toast.classList.remove("show"),2000);
+}
+
+function getDonatCount(box){
+    let count=0;
+    for(let item in cart){
+        if(item.includes("Box "+box)) count+=cart[item].qty;
+    }
+    return count;
+}
+
+function changeBox(val){ selectedBox=parseInt(val); }
+
+function kurang(nama){
+    cart[nama].qty--;
+    if(cart[nama].qty<=0) delete cart[nama];
+    tampil();
+}
+
+function tambahItem(nama){
+    cart[nama].qty++;
+    tampil();
+}
+
+function tampil(){
+    let html="";
+    let total=0;
+
+    for(let item in cart){
+        let d=cart[item];
+        let sub=d.harga*d.qty;
+        total+=sub;
+
+        html+=`<div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <div>${item}</div>
+        <div>
+        <button class="min" onclick="kurang('${item}')">-</button>
+        ${d.qty}
+        <button class="plus" onclick="tambahItem('${item}')">+</button>
+        </div>
+        </div>`;
+    }
+
+    document.getElementById("list").innerHTML=html;
+    document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+    let text="Halo kak, saya mau pesan:%0A%0A";
+    let total=0;
+
+    for(let item in cart){
+        let d=cart[item];
+        let sub=d.harga*d.qty;
+        total+=sub;
+        text+=`- ${item} x${d.qty} = Rp ${sub}%0A`;
+    }
+
+    text+=`%0ATotal: Rp ${total}`;
+    window.open("https://wa.me/6281390796757?text="+text);
+}
+
+window.onload = () => {
+    showMenu('donat');
+};
+</script>
+
+</body>
+</html>
