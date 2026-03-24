@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAIZYA ROTI</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    background: url('bg-donat.jpg') no-repeat center/cover;
+    padding-bottom: 140px; /* SOLUSI BIAR GA KETUTUP */
+}
+
+/* overlay */
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* judul */
+h2 {
+    text-align: center;
+    color: white;
+}
+
+/* grid */
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+/* item */
+.item {
+    background: white;
+    border-radius: 10px;
+    text-align: center;
+    padding: 10px;
+}
+
+.item img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+}
+
+/* tombol */
+.btn {
+    background: #e11d48;
+    color: white;
+    padding: 8px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* cart */
+.cart {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: white;
+    padding: 15px;
+    box-shadow: 0 -5px 10px rgba(0,0,0,0.3);
+    max-height: 120px;
+    overflow-y: auto;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🍩 FAIZYA ROTI</h2>
+
+<div class="menu">
+
+<!-- 10 DONAT -->
+<script>
+let donat = [
+["Coklat Lumer",5000,"coklat.jpg"],
+["Tiramisu",6000,"tiramisu.jpg"],
+["Matcha",6000,"matcha.jpg"],
+["Strawberry",5000,"strawberry.jpg"],
+["Keju",5000,"keju.jpg"],
+["Oreo",6000,"oreo.jpg"],
+["Vanilla",5000,"vanilla.jpg"],
+["Karamel",6000,"karamel.jpg"],
+["Blueberry",5000,"blueberry.jpg"],
+["Red Velvet",7000,"redvelvet.jpg"]
+];
+
+document.write(donat.map(d => `
+<div class="item">
+<img src="${d[2]}">
+<h4>${d[0]}</h4>
+<p>Rp ${d[1]}</p>
+<button class="btn" onclick="tambah('${d[0]}',${d[1]})">Tambah</button>
+</div>
+`).join(""));
+</script>
+
+</div>
+
+<h2>✨ 7 Topping</h2>
+
+<div class="menu">
+
+<script>
+let topping = [
+["Meses",2000,"meses.jpg"],
+["Keju",3000,"keju2.jpg"],
+["Oreo Crumble",3000,"oreo2.jpg"],
+["Almond",4000,"almond.jpg"],
+["Choco Chips",2500,"choco.jpg"],
+["Caramel",3000,"caramel.jpg"],
+["Sprinkle",2000,"sprinkle.jpg"]
+];
+
+document.write(topping.map(t => `
+<div class="item">
+<img src="${t[2]}">
+<h4>${t[0]}</h4>
+<p>Rp ${t[1]}</p>
+<button class="btn" onclick="tambah('Topping ${t[0]}',${t[1]})">Tambah</button>
+</div>
+`).join(""));
+</script>
+
+</div>
+
+<!-- KERANJANG -->
+<div class="cart">
+<div id="list"></div>
+<hr>
+<b>Total: Rp <span id="total">0</span></b><br><br>
+<button class="btn" onclick="checkout()">Checkout WA</button>
+</div>
+
+<script>
+let cart = [];
+let total = 0;
+
+function tambah(nama, harga){
+    cart.push(nama);
+    total += harga;
+    tampil();
+}
+
+function tampil(){
+    document.getElementById("list").innerHTML = cart.join("<br>");
+    document.getElementById("total").innerText = total;
+}
+
+function checkout(){
+    let text = "Pesanan:%0A" + cart.join("%0A") + "%0ATotal: Rp " + total;
+    window.open("https://wa.me/6281390796757?text=" + text);
+}
+</script>
+
+</body>
+</html>
